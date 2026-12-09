@@ -39,7 +39,7 @@ jobs:
       - name: Build fixture site with configured EUR currency
         run: >-
           hugo --source tests/site
-          --config tests/site/hugo.yaml,tests/site/hugo-eur.yaml
+          --config hugo.yaml,hugo-eur.yaml
           --destination public-eur
       - name: Assert JSON-LD output (configured EUR)
         run: python3 tests/assert_jsonld.py tests/site/public-eur EUR
