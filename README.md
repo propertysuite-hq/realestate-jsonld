@@ -80,7 +80,7 @@ The repository includes a minimal Hugo fixture site and Python assertions. Run:
 ```sh
 hugo --source tests/site --destination public
 python3 tests/assert_jsonld.py tests/site/public USD
-hugo --source tests/site --config tests/site/hugo.yaml,tests/site/hugo-eur.yaml --destination public-eur
+hugo --source tests/site --config hugo.yaml,hugo-eur.yaml --destination public-eur
 python3 tests/assert_jsonld.py tests/site/public-eur EUR
 ```
 
