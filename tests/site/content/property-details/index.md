@@ -15,7 +15,7 @@ tags:
 info:
   occupancy: 4
 floor: 0
-layout:
+unitLayout:
   levels: 2
   description: Two-level apartment with bedrooms upstairs
 ---
