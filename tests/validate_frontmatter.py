@@ -39,7 +39,7 @@ def read_front_matter(path):
 
 # The building fixture is a building entity, not a rental-page record.
 fixtures = sorted(
-    path for path in content_root.glob("*/index.md")
+    path for path in content_root.rglob("index.md")
     if path.parent.name != "building"
 )
 if not fixtures:
