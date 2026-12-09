@@ -9,18 +9,11 @@
 {{- $params := .Params -}}
 {{- $data := dict "@context" "https://schema.org" "@type" ($page.Site.Params.unitType | default "Apartment") -}}
 
-{{- with $params.seo -}}
-  {{- with .title -}}
-    {{- $data = merge $data (dict "name" .) -}}
-  {{- end -}}
-  {{- with .description -}}
-    {{- $data = merge $data (dict "description" .) -}}
-  {{- end -}}
+{{- with $page.Title -}}
+  {{- $data = merge $data (dict "name" .) -}}
 {{- end -}}
-{{- if not (isset $data "name") -}}
-  {{- with $page.Title -}}
-    {{- $data = merge $data (dict "name" .) -}}
-  {{- end -}}
+{{- with $params.seo.description -}}
+  {{- $data = merge $data (dict "description" .) -}}
 {{- end -}}
 {{- if not (isset $data "description") -}}
   {{- with $params.features -}}
@@ -99,7 +92,7 @@
 {{- $properties := slice -}}
 {{- with $params.deposit -}}
   {{- $depositDescription := printf "%s; %s; %s" .type .period .basis -}}
-  {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Security deposit" "value" .amount "description" (printf "%v %s; %s" .amount $currency $depositDescription)) -}}
+  {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Security deposit" "value" .amount "unitText" $currency "description" $depositDescription) -}}
 {{- end -}}
 {{- with $params.units -}}
   {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical units represented" "value" (delimit . ", ")) -}}
