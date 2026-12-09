@@ -1,110 +1,92 @@
 # Real Estate JSON-LD — a standalone Hugo component
 
-A small, theme-independent Hugo component that emits schema.org JSON-LD structured data for rental and property websites.
+A small, theme-independent Hugo component that emits Schema.org JSON-LD for rental and property websites.
 
-It provides two partials:
+It provides three partials:
 
-- `jsonld-unit.html` — structured data for an individual rentable unit or listing.
-- `jsonld-property.html` — structured data for the property or property business as a whole.
+- `jsonld-property.html` — site/business identity and contact details.
+- `jsonld-building.html` — a physical building and links to its child rental pages.
+- `jsonld-unit.html` — a standalone rental, individual rental, or grouped rental offering.
 
-There are no package dependencies and no theme dependency. Copy the partials into any Hugo site and configure the fields you want to expose.
-
-Originally extracted from the [Apartments Hugo theme](https://apartments.propertysuitehq.com/), the component was generalized so it isn't locked to apartment complexes specifically. Single-family rental portfolios, storage facilities, vacation rentals, and other small property businesses can adapt the schema type through configuration.
-
-## Why this matters
-
-Structured data helps search engines understand what a page represents. Providing appropriate schema.org markup can make property and listing information easier for search engines and other systems to interpret than relying on page text alone.
-
-This component focuses on generating the structured data; it does not provide a complete SEO strategy or guarantee rich results.
+The rental partial maps the canonical [Rental Property Schema v1.0.0](https://github.com/propertysuite-hq/rental-property-schema/tree/v1.0.0) content model. The component remains independent of any theme and has no runtime package dependencies.
 
 ## Install
 
 Copy these files into your Hugo site's partials directory:
 
 ```text
-layouts/
-└── _partials/
-    └── seo/
-        ├── jsonld-unit.html
-        └── jsonld-property.html
+layouts/_partials/seo/
+├── jsonld-property.html
+├── jsonld-building.html
+└── jsonld-unit.html
 ```
-
-No package manager, build step, or theme installation is required.
 
 ## Usage
 
-### Unit-level structured data
+### Site/business
 
-Call the unit partial from the single-page template used for an individual unit or listing:
-
-```go-html-template
-{{ partial "seo/jsonld-unit.html" . }}
-```
-
-The partial reads values from the current page's front matter. All fields are optional except the page title.
-
-Example:
-
-```yaml
-title: "Two-Bedroom Unit"
-summary: "A spacious two-bedroom, one-bath unit with in-unit laundry."
-bedrooms: 2
-baths:
-  full: 1
-  partial: 0
-occupancy: 4
-tags: ["two bedroom", "pet friendly"]
-type: "Apartment"   # optional schema.org @type override
-```
-
-The unit partial also automatically includes images from the page bundle when page resources of type `image` are available.
-
-### Property-level structured data
-
-Call the property partial once for the site, typically from the base template's `<head>`:
+Call once from the base template's `<head>`:
 
 ```go-html-template
 {{ partial "seo/jsonld-property.html" . }}
 ```
 
-The property partial reads the property type and contact/address information from the Hugo site configuration.
+Site configuration supplies `propertyType`, `contact.phone`, and optional `contact.address` fields (`street`, `city`, `state`, `zip`, `country`). Missing contact and address fields are omitted. The default business type is `ApartmentComplex`.
 
-Example:
+### Building
 
-```yaml
-propertyType: "ApartmentComplex"   # optional schema.org @type override
-params:
-  contact:
-    phone: "555.123.4567"
-    address:
-      street: "100 Example St"
-      city: "Anytown"
-      state: "OH"
-      zip: "45000"
-      country: "US"
+Call from the layout used by a parent building page:
+
+```go-html-template
+{{ partial "seo/jsonld-building.html" . }}
 ```
 
-## Adapting the schema type to your business
+The building is represented as a physical place, not as an offer to rent the entire building. Direct child pages are linked through `containsPlace`. Building page-bundle images are emitted as images.
 
-Both partials default to apartment-flavored schema types (`Apartment` / `ApartmentComplex`), but both support an override so the component can be adapted to other property businesses.
+The default building type is `ApartmentComplex`; set `params.buildingType` to override it.
 
-| Your business | Unit-level `type` | Property-level `propertyType` |
-|---|---|---|
-| Apartment complex | `Apartment` (default) | `ApartmentComplex` (default) |
-| Single-family rentals | `SingleFamilyResidence` | `RealEstateListing` |
-| Storage facility | `Accommodation` | `SelfStorage` |
-| Short-term/vacation rental | `Apartment` or `House` | `LodgingBusiness` |
+### Rental
 
-Choose a schema.org type that accurately represents your business and the entity being described. The component does not restrict the override to the examples above.
+Call from the layout used by a rental page:
 
-## Testing your markup
+```go-html-template
+{{ partial "seo/jsonld-unit.html" . }}
+```
 
-After deploying your site, validate the generated structured data with:
+The partial reads canonical front matter fields including `seo`, `basics`, `features`, `amenities`, `parking`, `tags`, `info`, `rates`, `deposit`, `availability`, `layout`, `floor`, `floorplans`, and `units`.
 
-- Google's [Rich Results Test](https://search.google.com/test/rich-results)
-- The [Schema Markup Validator](https://validator.schema.org/)
+Set `params.unitType` to override the default Schema.org type (`Apartment`). Schema.org type configuration is separate from canonical rental front matter.
 
-Test a live URL or the generated markup and verify that the resulting schema accurately represents the content on the page.
+## Mapping and omission rules
+
+- Missing optional values are omitted. The partial does not invent bedrooms, bathrooms, occupancy, descriptions, or keywords.
+- Explicit `false` and `0` values are preserved.
+- `seo.title` maps to `name`; the visible page title is used when it is absent. `seo.description` maps to `description`; tenant-facing `features` provide a fallback description when no SEO description is supplied.
+- `basics.bedrooms` and `basics.baths` map to bedroom and bathroom properties. Bathroom totals are derived only when at least one bathroom count is supplied.
+- `info.occupancy` maps to `occupancy.maxValue`; `info.pets` maps to `petsAllowed`.
+- `amenities` and `parking` map to `amenityFeature`; `tags` map to `keywords`.
+- Each `rates` entry becomes an `Offer` with a `UnitPriceSpecification`. Currency comes from `params.currency`, defaulting to `USD`.
+- `deposit` is emitted as a separate `additionalProperty`; it is never represented as a rental rate.
+- Explicit availability maps to `InStock` or `OutOfStock` on rental offers. If availability is omitted, no availability value is generated.
+- A grouped rental remains one rental entity. Its physical unit identifiers and count are exposed as additional properties; no individual rental entities are fabricated.
+- Floor, internal layout details, and floorplans are included only when provided. Page-bundle images are included automatically.
+
+The partials do not implement the canonical schema's site/building/rental inheritance engine. They serialize the values available on the page being rendered; a consuming theme should resolve inherited values before calling the partial.
+
+## Tests
+
+The repository includes a minimal Hugo fixture site and Python assertions. Run:
+
+```sh
+cd tests/site
+hugo --destination public
+cd ../..
+python3 tests/assert_jsonld.py tests/site/public
+```
+
+The GitHub Actions workflow runs the same checks on pushes and pull requests.
+
+For deployed sites, also validate representative output with the [Schema Markup Validator](https://validator.schema.org/) and Google's [Rich Results Test](https://search.google.com/test/rich-results).
 
 ## License
 
