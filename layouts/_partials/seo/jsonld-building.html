@@ -1,0 +1,25 @@
+{{/*
+  Building-level JSON-LD. This describes the physical building and does not
+  imply that the entire building is available to rent.
+*/}}
+{{- $page := . -}}
+{{- $data := dict "@context" "https://schema.org" "@type" ($page.Site.Params.buildingType | default "ApartmentComplex") -}}
+{{- with $page.Title -}}
+  {{- $data = merge $data (dict "name" .) -}}
+{{- end -}}
+{{- $data = merge $data (dict "url" $page.Permalink) -}}
+{{- $images := slice -}}
+{{- range $page.Resources.ByType "image" -}}
+  {{- $images = $images | append .Permalink -}}
+{{- end -}}
+{{- with $images -}}
+  {{- $data = merge $data (dict "image" .) -}}
+{{- end -}}
+{{- $children := slice -}}
+{{- range $page.Pages -}}
+  {{- $children = $children | append (dict "@id" .Permalink) -}}
+{{- end -}}
+{{- with $children -}}
+  {{- $data = merge $data (dict "containsPlace" .) -}}
+{{- end -}}
+<script type="application/ld+json">{{- $data | jsonify | safeJS -}}</script>
