@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Assertions against rendered JSON-LD in the Hugo fixture site."""
+import json
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+
+def load(path):
+    html = path.read_text(encoding="utf-8")
+    matches = re.findall(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        html,
+        flags=re.DOTALL,
+    )
+    assert len(matches) == 1, f"{path}: expected one JSON-LD script, got {len(matches)}"
+    return json.loads(matches[0])
+
+minimal = load(root / "standalone/index.html")
+for key in ("numberOfBedrooms", "numberOfFullBathrooms", "numberOfPartialBathrooms",
+            "numberOfBathroomsTotal", "occupancy", "petsAllowed", "offers",
+            "additionalProperty", "image", "keywords", "description"):
+    assert key not in minimal, f"minimal rental unexpectedly contains {key}"
+
+explicit = load(root / "zero-false/index.html")
+assert explicit["numberOfBedrooms"] == 0
+assert explicit["numberOfFullBathrooms"] == 0
+assert explicit["numberOfPartialBathrooms"] == 0
+assert explicit["numberOfBathroomsTotal"] == 0
+assert explicit["occupancy"]["maxValue"] == 0
+assert explicit["petsAllowed"] is False
+deposit = next(p for p in explicit["additionalProperty"] if p["name"] == "Security deposit")
+assert deposit["description"].startswith("0 USD;")
+
+grouped = load(root / "grouped/index.html")
+assert len(grouped["offers"]) == 1
+assert grouped["offers"][0]["priceSpecification"]["price"] == 450
+assert grouped["offers"][0]["priceSpecification"]["priceCurrency"] == "USD"
+assert grouped["offers"][0]["availability"] == "https://schema.org/OutOfStock"
+assert grouped["offers"][0]["availabilityStarts"] == "2027-01-01"
+assert any(p["name"] == "Physical units represented" for p in grouped["additionalProperty"])
+assert any(p["name"] == "Number of physical units represented" and p["value"] == 3
+           for p in grouped["additionalProperty"])
+
+building = load(root / "building/index.html")
+assert building["@type"] == "ApartmentComplex"
+assert "offers" not in building
+
+property_data = load(root / "index.html")
+assert property_data["telephone"] == "555-0100"
+assert property_data["address"]["addressLocality"] == "Example City"
+
+print("JSON-LD assertions passed.")
