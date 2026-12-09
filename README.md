@@ -61,7 +61,7 @@ Set `params.unitType` to override the default Schema.org type (`Apartment`). Sch
 
 - Missing optional values are omitted. The partial does not invent bedrooms, bathrooms, occupancy, descriptions, or keywords.
 - Explicit `false` and `0` values are preserved.
-- `seo.title` maps to `name`; the visible page title is used when it is absent. `seo.description` maps to `description`; tenant-facing `features` provide a fallback description when no SEO description is supplied.
+- The visible page title maps to `name`. `seo.description` maps to `description`; tenant-facing `features` provide a fallback description when no SEO description is supplied. `seo.title` remains an HTML document-title concern and is not substituted for the visible page title.
 - `basics.bedrooms` and `basics.baths` map to bedroom and bathroom properties. Bathroom totals are derived only when at least one bathroom count is supplied.
 - `info.occupancy` maps to `occupancy.maxValue`; `info.pets` maps to `petsAllowed`.
 - `amenities` and `parking` map to `amenityFeature`; `tags` map to `keywords`.
