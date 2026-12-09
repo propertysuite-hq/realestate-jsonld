@@ -1,7 +1,6 @@
 baseURL: https://example.test/
 title: Test Rentals
 params:
-  currency: USD
   contact:
     phone: "555-0100"
     address:
