@@ -60,6 +60,23 @@ assert floorplan["caption"] == "Two-bedroom unit floorplan"
 assert floorplan["description"] == "Floorplan showing two bedrooms, kitchen, and living room"
 assert unit["containedInPlace"]["@id"].endswith("/building/")
 
+
+details = load(root / "property-details/index.html")
+assert details["description"] == "Bright living room with large windows Recently renovated kitchen"
+assert details["keywords"] == ["renovated", "near-transit"]
+assert details["occupancy"]["maxValue"] == 4
+feature_names = {feature["name"] for feature in details["amenityFeature"]}
+assert feature_names == {
+    "Air conditioning",
+    "On-site laundry",
+    "Off-street parking",
+    "Covered parking",
+}
+properties = {item["name"]: item["value"] for item in details["additionalProperty"]}
+assert properties["Physical floor"] == 2
+assert properties["Internal levels"] == 2
+assert properties["Layout"] == "Two-level apartment with bedrooms upstairs"
+
 property_data = load(root / "index.html")
 assert property_data["telephone"] == "555-0100"
 assert property_data["address"]["addressLocality"] == "Example City"
