@@ -102,7 +102,7 @@
   {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Security deposit" "value" .amount "description" (printf "%v %s; %s" .amount $currency $depositDescription)) -}}
 {{- end -}}
 {{- with $params.units -}}
-  {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical units represented" "value" (delimit (apply . "string" "." ) ", ")) -}}
+  {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical units represented" "value" (delimit . ", ")) -}}
   {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Number of physical units represented" "value" (len .)) -}}
 {{- end -}}
 {{- with $params.floor -}}
@@ -123,6 +123,11 @@
 {{- $images := slice -}}
 {{- range $page.Resources.ByType "image" -}}
   {{- $images = $images | append .Permalink -}}
+{{- end -}}
+{{- with $page.Parent -}}
+  {{- range .Resources.ByType "image" -}}
+    {{- $images = $images | append .Permalink -}}
+  {{- end -}}
 {{- end -}}
 {{- range $params.floorplans -}}
   {{- $floorplan := . -}}
