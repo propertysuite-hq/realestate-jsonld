@@ -31,7 +31,8 @@ assert explicit["numberOfBathroomsTotal"] == 0
 assert explicit["occupancy"]["maxValue"] == 0
 assert explicit["petsAllowed"] is False
 deposit = next(p for p in explicit["additionalProperty"] if p["name"] == "Security deposit")
-assert deposit["description"].startswith("0 USD;")
+assert deposit["value"] == 0
+assert deposit["unitText"] == "USD"
 
 grouped = load(root / "grouped/index.html")
 assert len(grouped["offers"]) == 1
