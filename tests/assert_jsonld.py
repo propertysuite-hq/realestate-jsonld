@@ -73,7 +73,7 @@ assert feature_names == {
     "Covered parking",
 }
 properties = {item["name"]: item["value"] for item in details["additionalProperty"]}
-assert properties["Physical floor"] == 2
+assert properties["Physical floor"] == 0
 assert properties["Internal levels"] == 2
 assert properties["Layout"] == "Two-level apartment with bedrooms upstairs"
 
