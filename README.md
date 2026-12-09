@@ -78,10 +78,10 @@ The partials do not implement the canonical schema's site/building/rental inheri
 The repository includes a minimal Hugo fixture site and Python assertions. Run:
 
 ```sh
-cd tests/site
-hugo --destination public
-cd ../..
-python3 tests/assert_jsonld.py tests/site/public
+hugo --source tests/site --destination public
+python3 tests/assert_jsonld.py tests/site/public USD
+hugo --source tests/site --config tests/site/hugo.yaml,tests/site/hugo-eur.yaml --destination public-eur
+python3 tests/assert_jsonld.py tests/site/public-eur EUR
 ```
 
 The GitHub Actions workflow runs the same checks on pushes and pull requests.
