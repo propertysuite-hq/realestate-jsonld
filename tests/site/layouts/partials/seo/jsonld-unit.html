@@ -98,8 +98,8 @@
   {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical units represented" "value" (delimit . ", ")) -}}
   {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Number of physical units represented" "value" (len .)) -}}
 {{- end -}}
-{{- with $params.floor -}}
-  {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical floor" "value" .) -}}
+{{- if isset $params "floor" -}}
+  {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical floor" "value" (index $params "floor")) -}}
 {{- end -}}
 {{- with $params.layout -}}
   {{- if isset . "levels" -}}
