@@ -14,7 +14,7 @@ tags:
   - near-transit
 info:
   occupancy: 4
-floor: 2
+floor: 0
 layout:
   levels: 2
   description: Two-level apartment with bedrooms upstairs
