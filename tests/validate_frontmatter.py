@@ -28,7 +28,7 @@ def normalize_dates(value):
 
 def read_front_matter(path):
     text = path.read_text(encoding="utf-8")
-    match = re.match(r"^---\\s*\\n(.*?)\\n---(?:\\s|$)", text, flags=re.DOTALL)
+    match = re.match(r"^---\s*\n(.*?)\n---(?:\s|$)", text, flags=re.DOTALL)
     if not match:
         raise ValueError("missing YAML front matter")
     data = yaml.safe_load(match.group(1)) or {}
