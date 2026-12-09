@@ -6,6 +6,7 @@ import re
 import sys
 
 root = pathlib.Path(sys.argv[1])
+expected_currency = sys.argv[2] if len(sys.argv) > 2 else "USD"
 
 def load(path):
     html = path.read_text(encoding="utf-8")
@@ -32,12 +33,12 @@ assert explicit["occupancy"]["maxValue"] == 0
 assert explicit["petsAllowed"] is False
 deposit = next(p for p in explicit["additionalProperty"] if p["name"] == "Security deposit")
 assert deposit["value"] == 0
-assert deposit["unitText"] == "USD"
+assert deposit["unitText"] == expected_currency
 
 grouped = load(root / "grouped/index.html")
 assert len(grouped["offers"]) == 1
 assert grouped["offers"][0]["priceSpecification"]["price"] == 450
-assert grouped["offers"][0]["priceSpecification"]["priceCurrency"] == "USD"
+assert grouped["offers"][0]["priceSpecification"]["priceCurrency"] == expected_currency
 assert grouped["offers"][0]["availability"] == "https://schema.org/OutOfStock"
 assert grouped["offers"][0]["availabilityStarts"] == "2027-01-01"
 assert any(p["name"] == "Physical units represented" for p in grouped["additionalProperty"])
