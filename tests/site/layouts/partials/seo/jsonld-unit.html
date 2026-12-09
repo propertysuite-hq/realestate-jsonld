@@ -101,7 +101,7 @@
 {{- if isset $params "floor" -}}
   {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Physical floor" "value" (index $params "floor")) -}}
 {{- end -}}
-{{- with $params.layout -}}
+{{- with $params.unitLayout -}}
   {{- if isset . "levels" -}}
     {{- $properties = $properties | append (dict "@type" "PropertyValue" "name" "Internal levels" "value" (index . "levels")) -}}
   {{- end -}}
