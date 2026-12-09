@@ -47,6 +47,17 @@ assert any(p["name"] == "Number of physical units represented" and p["value"] ==
 building = load(root / "building/index.html")
 assert building["@type"] == "ApartmentComplex"
 assert "offers" not in building
+assert any("building-exterior.svg" in image for image in building["image"])
+
+unit = load(root / "building/unit-a/index.html")
+assert any("unit-photo.svg" in image for image in unit["image"] if isinstance(image, str))
+assert any("building-exterior.svg" in image for image in unit["image"] if isinstance(image, str))
+floorplan = next(image for image in unit["image"] if isinstance(image, dict))
+assert floorplan["@type"] == "ImageObject"
+assert floorplan["contentUrl"].endswith("/building/unit-a/floorplan.svg")
+assert floorplan["caption"] == "Two-bedroom unit floorplan"
+assert floorplan["description"] == "Floorplan showing two bedrooms, kitchen, and living room"
+assert unit["containedInPlace"]["@id"].endswith("/building/")
 
 property_data = load(root / "index.html")
 assert property_data["telephone"] == "555-0100"
