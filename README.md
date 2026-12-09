@@ -64,18 +64,18 @@ Set `params.unitType` to override the default Schema.org type (`Apartment`). Sch
 - The visible page title maps to `name`. `seo.description` maps to `description`; tenant-facing `features` provide a fallback description when no SEO description is supplied. `seo.title` remains an HTML document-title concern and is not substituted for the visible page title.
 - `basics.bedrooms` and `basics.baths` map to bedroom and bathroom properties. Bathroom totals are derived only when at least one bathroom count is supplied.
 - `info.occupancy` maps to `occupancy.maxValue`; `info.pets` maps to `petsAllowed`.
-- `amenities` and `parking` map to `amenityFeature`; `tags` map to `keywords`.
+- `amenities` and `parking` map to `amenityFeature`; `features` provide a fallback description; `tags` map to `keywords`.
 - Each `rates` entry becomes an `Offer` with a `UnitPriceSpecification`. Currency comes from `params.currency`, defaulting to `USD`.
 - `deposit` is emitted as a separate `additionalProperty`; it is never represented as a rental rate.
 - Explicit availability maps to `InStock` or `OutOfStock` on rental offers. If availability is omitted, no availability value is generated.
 - A grouped rental remains one rental entity. Its physical unit identifiers and count are exposed as additional properties; no individual rental entities are fabricated.
-- Floor, internal layout details, and floorplans are included only when provided. Page-bundle images are included automatically.
+- Physical `floor` and internal `layout` details are emitted as `additionalProperty` values. Floorplans are represented as `ImageObject` entries; page-bundle images are included automatically.
 
 The partials do not implement the canonical schema's site/building/rental inheritance engine. They serialize the values available on the page being rendered; a consuming theme should resolve inherited values before calling the partial.
 
 ## Tests
 
-The repository includes a minimal Hugo fixture site and Python assertions. Run:
+The repository includes a minimal Hugo fixture site and Python assertions covering omitted values, explicit zero/false values, rates and deposits, grouped rentals, building/rental images, floorplans, currency configuration, and property-detail mappings. Run:
 
 ```sh
 hugo --source tests/site --destination public
