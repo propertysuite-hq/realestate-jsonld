@@ -124,7 +124,7 @@ The repository includes a minimal consumer site that imports this module from th
 Run from the repository root:
 
 ```sh
-go -C tests/site mod edit -replace github.com/propertysuite-hq/realestate-jsonld=../..
+hugo mod tidy --source tests/site
 hugo --source tests/site --destination public
 python3 tests/assert_jsonld.py tests/site/public USD
 hugo --source tests/site --config hugo.yaml,hugo-eur.yaml --destination public-eur
