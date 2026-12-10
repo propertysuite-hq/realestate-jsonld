@@ -1,0 +1,45 @@
+name: Test JSON-LD
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out canonical rental schema
+        uses: actions/checkout@v4
+        with:
+          repository: propertysuite-hq/rental-property-schema
+          ref: v1.1.0
+          path: rental-property-schema
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.145.0'
+          extended: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install test dependencies
+        run: python -m pip install -r tests/requirements.txt
+      - name: Validate rental fixture front matter
+        run: >-
+          python3 tests/validate_frontmatter.py
+          rental-property-schema/schema/property-page.schema.json
+          tests/site/content
+      - name: Build fixture site
+        run: hugo --source tests/site --destination public
+      - name: Assert JSON-LD output (default USD)
+        run: python3 tests/assert_jsonld.py tests/site/public USD
+      - name: Build fixture site with configured EUR currency
+        run: >-
+          hugo --source tests/site
+          --config hugo.yaml,hugo-eur.yaml
+          --destination public-eur
+      - name: Assert JSON-LD output (configured EUR)
+        run: python3 tests/assert_jsonld.py tests/site/public-eur EUR

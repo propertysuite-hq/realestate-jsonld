@@ -1,0 +1,8 @@
+baseURL: https://example.test/
+title: Test Rentals
+params:
+  contact:
+    phone: "555-0100"
+    address:
+      city: Example City
+      country: US
