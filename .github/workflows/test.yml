@@ -36,6 +36,8 @@ jobs:
           python3 tests/validate_frontmatter.py
           rental-property-schema/schema/property-page.schema.json
           tests/site/content
+      - name: Resolve local Hugo Module dependency
+        run: hugo mod tidy --source tests/site
       - name: Build fixture site using the local Hugo Module
         run: hugo --source tests/site --destination public
       - name: Assert JSON-LD output (default USD)
