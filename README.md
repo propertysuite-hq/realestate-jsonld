@@ -1,6 +1,6 @@
-# Real Estate JSON-LD — a standalone Hugo component
+# Real Estate JSON-LD — a standalone Hugo Module
 
-A small, theme-independent Hugo component that emits Schema.org JSON-LD for rental and property websites.
+A small, theme-independent Hugo Module that emits Schema.org JSON-LD for rental and property websites.
 
 It provides three partials:
 
@@ -10,18 +10,58 @@ It provides three partials:
 
 The rental partial maps the canonical [Rental Property Schema v1.1.0](https://github.com/propertysuite-hq/rental-property-schema/tree/v1.1.0) content model. The component remains independent of any theme and has no runtime package dependencies.
 
+## Requirements
+
+- Hugo **0.146.0 or newer**.
+- Go **1.18 or newer** and Git when managing Hugo Modules.
+
+The module declares its minimum supported Hugo version. Hugo's default module mounts expose the partials; no custom mounts or theme-specific configuration are required.
+
 ## Install
 
-Copy these files into your Hugo site's partials directory:
+Initialize Hugo Modules in your site if it is not already a module:
 
-```text
-layouts/_partials/seo/
-├── jsonld-property.html
-├── jsonld-building.html
-└── jsonld-unit.html
+```sh
+hugo mod init github.com/example/my-property-site
 ```
 
+Add the component to your site's `hugo.yaml`:
+
+```yaml
+module:
+  imports:
+    - path: github.com/propertysuite-hq/realestate-jsonld
+```
+
+Fetch the desired release:
+
+```sh
+hugo mod get github.com/propertysuite-hq/realestate-jsonld@v1.1.0
+```
+
+Hugo records the selected module version and checksum in the site's `go.mod` and `go.sum`. Commit both files to keep builds reproducible.
+
+## Upgrade
+
+To upgrade to a specific release:
+
+```sh
+hugo mod get github.com/propertysuite-hq/realestate-jsonld@v1.2.0
+hugo mod tidy
+```
+
+To upgrade to the latest compatible version:
+
+```sh
+hugo mod get -u github.com/propertysuite-hq/realestate-jsonld
+hugo mod tidy
+```
+
+Review and commit the resulting `go.mod` and `go.sum` changes. Remove any manually copied versions of these partials from your site; local partials at the same lookup path take precedence over imported module partials.
+
 ## Usage
+
+The partial names and call signatures are unchanged. Call the relevant partial from your site's layouts.
 
 ### Site/business
 
@@ -57,6 +97,10 @@ The partial reads canonical front matter fields including `seo`, `basics`, `feat
 
 Set `params.unitType` to override the default Schema.org type (`Apartment`). Schema.org type configuration is separate from canonical rental front matter.
 
+## Override a partial
+
+Hugo's normal partial lookup rules apply. To override one partial, add a file with the same path to your site's `layouts/_partials/seo/` directory. For example, a site-local `layouts/_partials/seo/jsonld-unit.html` takes precedence over the module's version. Other imported partials continue to be used.
+
 ## Mapping and omission rules
 
 - Missing optional values are omitted. The partial does not invent bedrooms, bathrooms, occupancy, descriptions, or keywords.
@@ -75,16 +119,17 @@ The partials do not implement the canonical schema's site/building/rental inheri
 
 ## Tests
 
-The repository includes a minimal Hugo fixture site and Python assertions covering omitted values, explicit zero/false values, rates and deposits, grouped rentals, building/rental images, floorplans, currency configuration, and property-detail mappings. Run:
+The repository includes a minimal consumer site that imports this module from the local checkout. It uses the same three partials that consumers receive; there are no copied partials in the fixture. Python assertions cover omitted values, explicit zero/false values, rates and deposits, grouped rentals, building/rental images, floorplans, currency configuration, and property-detail mappings.
+
+Run from the repository root:
 
 ```sh
+hugo mod tidy --source tests/site
 hugo --source tests/site --destination public
 python3 tests/assert_jsonld.py tests/site/public USD
 hugo --source tests/site --config hugo.yaml,hugo-eur.yaml --destination public-eur
 python3 tests/assert_jsonld.py tests/site/public-eur EUR
 ```
-
-The GitHub Actions workflow runs the same checks on pushes and pull requests.
 
 For deployed sites, also validate representative output with the [Schema Markup Validator](https://validator.schema.org/) and Google's [Rich Results Test](https://search.google.com/test/rich-results).
 
